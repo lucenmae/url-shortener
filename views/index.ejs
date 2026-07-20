@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>Stub · URL Shortener</title>
+
+    <style>
+      :root {
+        --ink: #1a1b26;
+        --paper: #eef0f6;
+        --card: #ffffff;
+        --accent: #4640de;
+        --accent-dark: #332ea8;
+        --accent-warm: #f2a93b;
+        --line: #dcdbe8;
+        --muted: #6b6b7d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--paper);
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          #dcdbe8 1px,
+          transparent 0
+        );
+        background-size: 22px 22px;
+        color: var(--ink);
+        font-family: "Space Grotesk", sans-serif;
+        min-height: 100vh;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* ---------- Header ---------- */
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .brand-mark svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      h1.page-title {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.15rem;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        max-width: 46ch;
+      }
+
+      /* ---------- Form card ---------- */
+
+      .shorten-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(26, 27, 38, 0.04);
+        padding: 1.5rem;
+      }
+
+      .shorten-card .form-control {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.95rem;
+      }
+
+      .shorten-card .form-control:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(70, 64, 222, 0.15);
+      }
+
+      .btn-shorten {
+        background: var(--accent);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        white-space: nowrap;
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .btn-shorten:hover {
+        background: var(--accent-dark);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+
+      .btn-shorten:focus-visible,
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--accent-warm);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Section label ---------- */
+
+      .section-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 2.25rem 0 0.75rem;
+      }
+
+      /* ---------- Ticket list ---------- */
+
+      .ticket-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .ticket {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        transition:
+          box-shadow 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .ticket:hover {
+        box-shadow: 0 6px 18px rgba(26, 27, 38, 0.08);
+        transform: translateY(-1px);
+      }
+
+      .ticket-url {
+        padding: 1rem 1.1rem;
+        min-width: 0;
+      }
+
+      .ticket-url a {
+        color: var(--ink);
+        text-decoration: none;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ticket-url a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .ticket-url .created {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+      }
+
+      /* the tear-off perforation between full URL and the stub */
+      .ticket-tear {
+        align-self: stretch;
+        width: 0;
+        border-left: 2px dashed var(--line);
+        position: relative;
+        margin: 10px 0;
+      }
+
+      .ticket-tear::before,
+      .ticket-tear::after {
+        content: "";
+        position: absolute;
+        left: -9px;
+        width: 18px;
+        height: 18px;
+        background: var(--paper);
+        border-radius: 50%;
+      }
+
+      .ticket-tear::before {
+        top: -10px;
+      }
+
+      .ticket-tear::after {
+        bottom: -10px;
+      }
+
+      .ticket-stub {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        padding: 1rem 1.25rem;
+      }
+
+      .stub-code {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .stub-code .short-link {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--accent-dark);
+        text-decoration: none;
+      }
+
+      .stub-code .short-link:hover {
+        text-decoration: underline;
+      }
+
+      .copy-btn {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .copy-btn:hover {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .copy-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .stub-clicks {
+        text-align: center;
+        min-width: 64px;
+      }
+
+      .stub-clicks .num {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: var(--ink);
+        display: block;
+        line-height: 1.1;
+      }
+
+      .stub-clicks .lbl {
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* ---------- Responsive: stack ticket, tear goes horizontal ---------- */
+      @media (max-width: 576px) {
+        .ticket {
+          grid-template-columns: 1fr;
+        }
+
+        .ticket-tear {
+          width: auto;
+          height: 0;
+          border-left: none;
+          border-top: 2px dashed var(--line);
+          margin: 0 12px;
+        }
+
+        .ticket-tear::before,
+        .ticket-tear::after {
+          top: -9px;
+          left: auto;
+        }
+
+        .ticket-tear::before {
+          left: -10px;
+        }
+
+        .ticket-tear::after {
+          right: -10px;
+          left: auto;
+        }
+
+        .ticket-stub {
+          justify-content: space-between;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ticket,
+        .btn-shorten,
+        .copy-btn {
+          transition: none;
+        }
+      }
+
+      .toast-copied {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: var(--ink);
+        color: #fff;
+        padding: 0.55rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-family: "JetBrains Mono", monospace;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+        z-index: 20;
+      }
+
+      .toast-copied.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="container"
+      style="max-width: 780px; padding-top: 3.5rem; padding-bottom: 4rem"
+    >
+      <!-- Header -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <span class="brand-mark">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M9 15L15 9M10.5 6.5L12.5 4.5C14 3 16.5 3 18 4.5C19.5 6 19.5 8.5 18 10L16 12M13.5 17.5L11.5 19.5C10 21 7.5 21 6 19.5C4.5 18 4.5 15.5 6 14L8 12"
+              stroke="white"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <div>
+          <div class="eyebrow">link management</div>
+          <h1 class="page-title h3 mb-0">Stub</h1>
+        </div>
+      </div>
+
+      <p class="subtitle mb-4">
+        Paste a long link, get a short one back. Every stub below tracks its own
+        clicks.
+      </p>
+
+      <!-- Form -->
+      <form action="" method="POST" class="shorten-card">
+        <label for="fullUrl" class="visually-hidden">URL to shorten</label>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <input
+            required
+            placeholder="https://example.com/a/very/long/path"
+            type="text"
+            name="fullUrl"
+            id="fullUrl"
+            class="form-control flex-grow-1"
+          />
+          <button class="btn btn-shorten" type="submit">Shorten →</button>
+        </div>
+      </form>
+
+      <!-- List -->
+      <div class="section-label">Your stubs</div>
+
+      <div class="ticket-list">
+        <div class="ticket">
+          <div class="ticket-url">
+            <a href="https://lucymaetan.com" target="_blank" rel="noopener"
+              >https://lucymaetan.com</a
+            >
+            <div class="created">created just now</div>
+          </div>
+          <div class="ticket-tear"></div>
+          <div class="ticket-stub">
+            <div class="stub-code">
+              <a href="/123456" class="short-link">stub.io/123456</a>
+              <button
+                class="copy-btn"
+                type="button"
+                onclick="copyStub(this, 'stub.io/123456')"
+                aria-label="Copy short link"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    x="9"
+                    y="9"
+                    width="11"
+                    height="11"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M5 15V6a2 2 0 0 1 2-2h9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="stub-clicks">
+              <span class="num">10</span>
+              <span class="lbl">clicks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-url">
+            <a href="https://github.com" target="_blank" rel="noopener"
+              >https://github.com/lucenmae/connect2doc-frontend</a
+            >
+            <div class="created">created 2 days ago</div>
+          </div>
+          <div class="ticket-tear"></div>
+          <div class="ticket-stub">
+            <div class="stub-code">
+              <a href="/c2doc" class="short-link">stub.io/c2doc</a>
+              <button
+                class="copy-btn"
+                type="button"
+                onclick="copyStub(this, 'stub.io/c2doc')"
+                aria-label="Copy short link"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    x="9"
+                    y="9"
+                    width="11"
+                    height="11"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M5 15V6a2 2 0 0 1 2-2h9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="stub-clicks">
+              <span class="num">47</span>
+              <span class="lbl">clicks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket">
+          <div class="ticket-url">
+            <a href="https://figma.com" target="_blank" rel="noopener"
+              >https://figma.com/file/busybee-hive-design-spec</a
+            >
+            <div class="created">created 1 week ago</div>
+          </div>
+          <div class="ticket-tear"></div>
+          <div class="ticket-stub">
+            <div class="stub-code">
+              <a href="/hive" class="short-link">stub.io/hive</a>
+              <button
+                class="copy-btn"
+                type="button"
+                onclick="copyStub(this, 'stub.io/hive')"
+                aria-label="Copy short link"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    x="9"
+                    y="9"
+                    width="11"
+                    height="11"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M5 15V6a2 2 0 0 1 2-2h9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="stub-clicks">
+              <span class="num">3</span>
+              <span class="lbl">clicks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-copied" id="copyToast">Copied to clipboard</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function copyStub(btn, text) {
+        navigator.clipboard.writeText("https://" + text).then(() => {
+          const toast = document.getElementById("copyToast");
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1400);
+        });
+      }
+    </script>
+  </body>
+</html>
